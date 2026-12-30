@@ -1,0 +1,50 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+pipeline: magpie
+description: Runs Apache Magpie skills against a public repository and returns a report and proposals for the project to approve.
+entry: magpie_skill
+agents:
+- name: magpie_skill
+  code: agents/magpie_skill.py
+  friendly_name: magpie_skill
+  description: >-
+    Reads a skill from apache/magpie at run time, follows it with read-only
+    GitHub lookups on one public repository, and returns a report and proposals. Which skills run is
+    worked out from Magpie at that version. Posts nothing itself.
+  input_schema:
+    skill: string
+    repo: string
+    request: string
+    ref: string
+    githubToken: string
+  output_schema:
+    outputText: string
+    status: string
+    proposals: list
+    security_review: list
+    blocked_steps: list
+    warnings: list
+    source: json
+  data_store:
+  - namespace: magpie-skill-versions
+    access: both
+    description: The skill version each repository last ran, to show what changed since.
+  - namespace: magpie-skill-index
+    access: both
+    description: What Magpie says about each of its skills at a commit, read once per commit for the skill list.
+  env_file: agents/env/magpie_skill.env

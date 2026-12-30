@@ -1,0 +1,100 @@
+{
+  "name": "Magpie skill",
+  "description": "Runs an Apache Magpie skill on one of your project's repositories, such as triaging open issues or finding stale pull requests. It posts nothing: your PMC approves what it proposes on the run's page or under Findings.",
+  "deployment": "magpie_skill",
+  "projects": [
+    "*"
+  ],
+  "inputs": [
+    {
+      "name": "skill",
+      "label": "Skill",
+      "kind": "choice",
+      "required": true,
+      "help": "issue-triage sorts open issues and drafts a reply to each. What the others do: github.com/apache/magpie/tree/main/skills",
+      "choices": [
+        "ci-runner-audit",
+        "contributor-sentiment",
+        "flaky-test-triage",
+        "good-first-issue-author",
+        "good-first-issue-sweep",
+        "issue-backlog-stats",
+        "issue-deduplicate",
+        "issue-stale-sweep",
+        "issue-triage",
+        "license-compliance-audit",
+        "mentoring-welcome",
+        "newcomer-issue-explainer",
+        "newcomer-pr-discovery",
+        "onboarding-concierge",
+        "pr-management-code-review",
+        "pr-management-merge-candidates",
+        "pr-management-stats",
+        "pr-management-thread-mentor",
+        "pr-management-triage",
+        "pr-stale-sweep",
+        "reviewer-routing",
+        "workflow-optimization"
+      ],
+      "choicesFrom": "apache/magpie/skills@main",
+      "choicesExclude": [
+        "security-*",
+        "setup*",
+        "release-*",
+        "pairing-*",
+        "audit-finding-fix",
+        "committer-onboarding",
+        "contributor-activity-sweep",
+        "contributor-calibrate",
+        "contributor-candidate-screen",
+        "contributor-identity-map",
+        "contributor-nomination",
+        "contributor-to-committer",
+        "dependency-license-audit",
+        "dependency-vulnerability-audit",
+        "issue-fix-workflow",
+        "issue-reassess",
+        "issue-reassess-stats",
+        "issue-reproducer",
+        "list-skills",
+        "optimize-agents-md",
+        "optimize-skill",
+        "pr-management-shepherd",
+        "pr-management-stack-review",
+        "pre-first-pr-check",
+        "pre-release-sweep",
+        "prepare-for-agents",
+        "repo-hardening-apply",
+        "repo-hardening-audit",
+        "repo-hardening-guide",
+        "report-framework-issue",
+        "skill-reconciler",
+        "workflow-security-audit",
+        "write-skill"
+      ]
+    },
+    {
+      "name": "repo",
+      "label": "Repository",
+      "kind": "repository",
+      "required": true,
+      "help": "A public GitHub repository of your project. Issue skills need one that uses GitHub issues, not JIRA."
+    },
+    {
+      "name": "request",
+      "label": "What to work on",
+      "kind": "text",
+      "required": false,
+      "help": "Optional. One item: issue 123. The first few: --limit 5. Blank: everything the skill covers, up to 100. Some skills need an issue or PR number.",
+      "pattern": "[A-Za-z0-9 #,.:/@_'\"()<>=+*-]{1,300}"
+    }
+  ],
+  "fixedInputs": {
+    "githubToken": "REPLACE WITH A READ-ONLY TOKEN",
+    "ref": "main"
+  },
+  "produces": "A report on each item, and draft comments, labels and closes for the PMC to approve",
+  "typicalDuration": "A few minutes; longer for a sweep of many issues",
+  "memoryNote": "Remembers only which version of each skill it last ran on a repository, to report what changed.",
+  "proposes": true
+}

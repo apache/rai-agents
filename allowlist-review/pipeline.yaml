@@ -1,0 +1,114 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+pipeline: allowlist_orchestrate
+entry: allowlist_orchestrate
+agents:
+- name: allowlist_orchestrate
+  code: agents/allowlist_orchestrate.py
+  friendly_name: allowlist_orchestrate
+  input_schema:
+    sourceRepo: string
+    sourceToken: string
+    outputRepo: string
+    outputToken: string
+    outputDirectory: string
+    mode: string
+    prNumbers: string
+    force: string
+    mailTo: string
+    mailFrom: string
+    smtpUser: string
+    smtpPassword: string
+  output_schema:
+    outputText: string
+    email_subject: string
+    email_body: string
+    has_news: json
+    run_health: json
+    drafts: json
+    security_review: json
+    warnings: json
+    mailed: string
+  calls:
+  - allowlist_fetch_queue
+  - allowlist_analyze_pr
+  - allowlist_draft_upstream
+  - allowlist_check_nested
+  - allowlist_plan_wildcards
+  - allowlist_render_report
+  - allowlist_push_github
+  - allowlist_send_mail
+  env_file: agents/env/allowlist_orchestrate.env
+- name: allowlist_fetch_queue
+  code: agents/allowlist_fetch_queue.py
+  friendly_name: allowlist_fetch_queue
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: allowlist_analyze_pr
+  code: agents/allowlist_analyze_pr.py
+  friendly_name: allowlist_analyze_pr
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: allowlist_draft_upstream
+  code: agents/allowlist_draft_upstream.py
+  friendly_name: allowlist_draft_upstream
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: allowlist_check_nested
+  code: agents/allowlist_check_nested.py
+  friendly_name: allowlist_check_nested
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: allowlist_plan_wildcards
+  code: agents/allowlist_plan_wildcards.py
+  friendly_name: allowlist_plan_wildcards
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: allowlist_render_report
+  code: agents/allowlist_render_report.py
+  friendly_name: allowlist_render_report
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: allowlist_push_github
+  code: agents/allowlist_push_github.py
+  friendly_name: allowlist_push_github
+  input_schema:
+    inputText: string
+    commitMessage: string
+    fileContents: string
+  output_schema:
+    outputText: string
+- name: allowlist_send_mail
+  code: agents/allowlist_send_mail.py
+  friendly_name: allowlist_send_mail
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string

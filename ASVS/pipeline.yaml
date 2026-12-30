@@ -1,0 +1,217 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+pipeline: asvs_orchestrate
+entry: asvs_orchestrate
+agents:
+- name: asvs_orchestrate
+  code: agents/asvs_orchestrate.py
+  friendly_name: asvs_orchestrate
+  input_schema:
+    sourceRepo: string
+    sourceToken: string
+    supplementalData: string
+    outputRepo: string
+    outputToken: string
+    outputDirectory: string
+    level: string
+    branch: string
+    securityModelUrl: string
+    resume: string
+    commit: string
+    guidanceSource: string
+  output_schema:
+    outputText: string
+    run_health: json
+    touchstone: json
+  calls:
+  - asvs_download_repo
+  - asvs_discover
+  - asvs_audit
+  - asvs_bundle
+  - asvs_consolidate
+  - asvs_push_github
+  - asvs_relevance_filter
+  - asvs_components
+  - asvs_job_runner
+  - asvs_aggregate
+  - asvs_fetch_issues_prs
+  - asvs_compare_open_issues_prs
+  - asvs_security_profile
+  - asvs_propose_patches
+  - asvs_guidance_digest
+  - asvs_guidance_propose
+  - asvs_touchstone_score
+  env_file: agents/env/asvs_orchestrate.env
+- name: asvs_download_repo
+  code: agents/asvs_download_repo.py
+  friendly_name: asvs_download_repo
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: asvs_discover
+  code: agents/asvs_discover.py
+  friendly_name: asvs_discover
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+  env_file: agents/env/asvs_discover.env
+- name: asvs_audit
+  code: agents/asvs_audit.py
+  friendly_name: asvs_audit
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: asvs_bundle
+  code: agents/asvs_bundle.py
+  friendly_name: asvs_bundle
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: asvs_consolidate
+  code: agents/asvs_consolidate.py
+  friendly_name: asvs_consolidate
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+  env_file: agents/env/asvs_consolidate.env
+- name: asvs_push_github
+  code: agents/asvs_push_github.py
+  friendly_name: asvs_push_github
+  input_schema:
+    inputText: string
+    commitMessage: string
+    fileContents: string
+  output_schema:
+    outputText: string
+- name: asvs_relevance_filter
+  code: agents/asvs_relevance_filter.py
+  friendly_name: asvs_relevance_filter
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+    filteredReportsNamespace: string
+  env_file: agents/env/asvs_relevance_filter.env
+- name: asvs_components
+  code: agents/asvs_components.py
+  friendly_name: asvs_components
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: asvs_job_runner
+  code: agents/asvs_job_runner.py
+  friendly_name: asvs_job_runner
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: asvs_aggregate
+  code: agents/asvs_aggregate.py
+  friendly_name: asvs_aggregate
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: asvs_fetch_issues_prs
+  code: agents/asvs_fetch_issues_prs.py
+  friendly_name: asvs_fetch_issues_prs
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: asvs_compare_open_issues_prs
+  code: agents/asvs_compare_open_issues_prs.py
+  friendly_name: asvs_compare_open_issues_prs
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+  env_file: agents/env/asvs_compare_open_issues_prs.env
+- name: asvs_security_profile
+  code: agents/asvs_security_profile.py
+  friendly_name: asvs_security_profile
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: asvs_propose_patches
+  code: agents/asvs_propose_patches.py
+  friendly_name: asvs_propose_patches
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: asvs_guidance_digest
+  code: agents/asvs_guidance_digest.py
+  friendly_name: asvs_guidance_digest
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+  env_file: agents/env/asvs_guidance_digest.env
+- name: asvs_guidance_propose
+  code: agents/asvs_guidance_propose.py
+  friendly_name: asvs_guidance_propose
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+- name: asvs_touchstone_score
+  code: agents/asvs_touchstone_score.py
+  friendly_name: asvs_touchstone_score
+  input_schema:
+    inputText: string
+  output_schema:
+    outputText: string
+# Not part of a scan: run on their own.
+- name: asvs_load_data
+  code: agents/asvs_load_data.py
+  friendly_name: asvs_load_data
+  description: Loads the OWASP ASVS requirements into the data store. Run once before the first scan.
+  input_schema:
+    version: string
+    clear: string
+    githubToken: string
+    enrichMarkdown: string
+  output_schema:
+    outputText: string
+- name: asvs_guidance_upload
+  code: agents/asvs_guidance_upload.py
+  friendly_name: asvs_guidance_upload
+  description: Stores a guidance document for a project's scans.
+  input_schema:
+    inputText: string
+    fileContents: string
+  output_schema:
+    outputText: string
+- name: asvs_guidance_ingest
+  code: agents/asvs_guidance_ingest.py
+  friendly_name: asvs_guidance_ingest
+  description: Copies a guidance document from a GitHub repository.
+  input_schema:
+    repo: string
+    filename: string
+    token: string
+  output_schema:
+    outputText: string
